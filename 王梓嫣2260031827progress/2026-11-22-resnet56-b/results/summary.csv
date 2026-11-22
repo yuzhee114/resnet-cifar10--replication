@@ -1,0 +1,2 @@
+model,params_M,paper_err,n_seeds,our_err_mean,our_err_std,delta_abs,delta_rel_pct
+resnet56,0.85,6.97,3,8.390,0.915,+1.420,+20.4

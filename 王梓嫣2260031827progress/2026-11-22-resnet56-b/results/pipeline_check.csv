@@ -1,0 +1,2 @@
+source,checkpoint,test_acc,test_err
+upstream released weights,resnet56-4bfd9763.th,93.390,6.610

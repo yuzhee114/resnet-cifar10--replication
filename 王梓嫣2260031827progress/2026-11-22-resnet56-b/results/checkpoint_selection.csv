@@ -1,0 +1,4 @@
+seed,selected_best_val_acc,last_epoch_acc,delta_pp
+seed0,92.540,92.580,+0.040
+seed1,91.580,91.780,+0.200
+seed2,90.710,90.730,+0.020
