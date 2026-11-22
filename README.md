@@ -90,7 +90,7 @@ Full record: [env.md](env.md).
 ## Installation
 
 ```bat
-git clone https://github.com/yuzhee114/resnet-cifar10-replication.git
+git clone https://github.com/yuzhee114/resnet-cifar10--replication.git
 cd resnet-cifar10-replication
 
 conda create -n resnet-cifar10-replication python=3.11 -y
