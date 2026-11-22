@@ -1,2 +1,0 @@
-timestamp,arch,seed,epochs,batch_size,lr_milestones,warmup_iters,best_val,test_acc,test_err,minutes,git_commit
-2026-11-22 17:41:46,resnet56,2,164,128,"82,123",0,91.000,90.710,9.290,168.2,unknown

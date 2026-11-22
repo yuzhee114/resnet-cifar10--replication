@@ -174,17 +174,16 @@ reported in Table 6 of the paper.
 | ResNet-110 | 1.7 M | 6.43 (6.61 ± 0.16) | TODO | TODO |
 | ResNet-1202 | 19.4 M | 7.93 | not reproduced | – |
 
-Raw runs live in `赵禹喆2260031672progress/` (A, ResNet-20) and
-`王梓嫣2260031827progress/` (B, ResNet-56; seed 0 in the week-1 folder, seeds 1
-and 2 in the week-2 folder). The ResNet-56 gap of +1.42 pp is analysed in
-[王梓嫣2260031827progress/2026-11-22-resnet56-b/README.md](王梓嫣2260031827progress/2026-11-22-resnet56-b/README.md);
-the released upstream checkpoint scores 6.61% through the same test loader, so the
-evaluation path is verified.
+Every finished run is stored as `logs/<arch>_seed<S>.csv` (per-epoch metrics) and
+`.json` (resolved configuration). `logs/runs.csv` holds one row per run, and
+`logs/eval/<arch>_seed<S>.txt` keeps the final evaluation output. Running
+`python scripts/summarize.py` regenerates `results/summary.csv` from `logs/runs.csv`.
 
-`scripts/summarize_resnet56.py` as shipped has no `--extra-seeds` flag: to
-regenerate the ResNet-56 aggregate, either copy `seed0/` from the week-1 folder into
-the week-2 folder, or combine the two `results/per_seed.csv` files by hand. The
-three-seed figures already committed under `results/` are the ones quoted above.
+The ResNet-56 gap of +1.42 pp is analysed in `results/checks/`: the released
+upstream checkpoint scores 6.61% through the same test loader, so the evaluation
+path is verified, and `resnet56_checkpoint_selection.csv` shows the spread is not
+an artefact of validation-based selection. Training curves and the depth
+comparison are in `results/figures/`.
 
 ## Logs
 
@@ -194,5 +193,8 @@ three-seed figures already committed under `results/` are the ones quoted above.
 | `logs/<arch>_seed<S>.json` | resolved configuration, torch/CUDA versions, GPU name, split sizes |
 | `logs/runs.csv` | one row per finished run: test error, wall-clock, git commit |
 | `results/summary.csv` | mean ± std per model, written by `scripts/summarize.py` |
+| `logs/eval/<arch>_seed<S>.txt` | final test-set evaluation output of a run |
+| `results/checks/` | upstream-weight pipeline check and checkpoint-selection check |
+| `results/figures/` | training curves and the depth comparison |
 
 Checkpoints (`save_*/`, `*.th`) and `data/` are ignored by git.

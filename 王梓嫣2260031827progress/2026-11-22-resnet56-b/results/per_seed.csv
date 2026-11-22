@@ -1,4 +1,0 @@
-seed,best_val,test_acc,test_err,minutes,arch
-0,92.760,92.540,7.46,253.8,resnet56
-1,92.660,91.580,8.42,170.1,resnet56
-2,91.000,90.710,9.29,168.2,resnet56
