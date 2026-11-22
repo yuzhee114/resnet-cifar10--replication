@@ -95,6 +95,13 @@ parser.add_argument('--test-every', dest='test_every', default=0, type=int,
                     help='(debug only) evaluate the test set every N epochs; '
                          '0 disables it so that the test set stays untouched '
                          'until the final evaluation')
+# Ablation switch: default off, so a run that does not pass the flag keeps the
+# exact recipe the group has already reported (base recipe stays untouched).
+parser.add_argument('--no-augmentation', dest='no_augmentation',
+                    action='store_true',
+                    help='train without random horizontal flip and random crop '
+                         '(single-factor ablation); off by default so that the '
+                         'baseline recipe is unchanged')
 
 best_prec1 = 0
 
@@ -215,9 +222,14 @@ def main():
     normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406],
                                      std=[0.229, 0.224, 0.225])
 
-    train_transform = transforms.Compose([
+    # Data augmentation is the single factor the ablation switches. Without
+    # --no-augmentation this list is exactly what every earlier run used, so
+    # the baseline recipe is byte-for-byte unchanged.
+    train_augment = [] if args.no_augmentation else [
         transforms.RandomHorizontalFlip(),
         transforms.RandomCrop(32, 4),
+    ]
+    train_transform = transforms.Compose(train_augment + [
         transforms.ToTensor(),
         normalize,
     ])
@@ -297,6 +309,9 @@ def main():
         'cuda': torch.version.cuda if device.type == 'cuda' else None,
         'cudnn': cudnn.version() if device.type == 'cuda' else None,
         'device': str(device),
+        # Recorded explicitly so that a run is self-describing when the report
+        # quotes it: "augmentation": true/false says which arm the run is in.
+        'augmentation': not args.no_augmentation,
         'gpu': (torch.cuda.get_device_name(0) if device.type == 'cuda' else None),
         'n_train': len(trainset),
         'n_val': len(valset),
