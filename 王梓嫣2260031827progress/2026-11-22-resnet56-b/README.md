@@ -94,6 +94,12 @@ python scripts/plot_depth.py --exp-dir 王梓嫣2260031827progress/2026-11-22-re
     --extra-runs 王梓嫣2260031827progress/2026-11-14-resnet56-a
 ```
 
+> **Note on the shipped scripts.** The `summarize_resnet56.py` and
+> `plot_curves.py` committed to the group repository are the week-1 versions and do
+> not accept `--extra-seeds`. To regenerate the aggregates, copy `seed0/` from
+> `2026-11-14-resnet56-a/` into this folder first, or merge the two
+> `results/per_seed.csv` files by hand; `plot_depth.py` does accept `--extra-runs`.
+
 ## Files
 
 | Path | Content |

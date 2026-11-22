@@ -76,17 +76,6 @@ If you find this implementation useful and want to cite/mention this page, here 
 
 Full record: [env.md](env.md).
 
-## Environment
-
-| Item | Value |
-|---|---|
-| OS | Windows 11 |
-| Python | 3.11.18 (`conda` environment `resnet-cifar10-replication`) |
-| torch / torchvision | 2.5.1+cu121 / 0.20.1+cu121 |
-| GPU | NVIDIA GeForce RTX 2060, 6 GB, driver 610.62 |
-
-Full record: [env.md](env.md).
-
 ## Installation
 
 ```bat
@@ -117,9 +106,13 @@ python scripts/download_pretrained.py
 
 ## Reproducing Table 6
 
-The paper trains for 64k iterations with batch size 128, which is 391
-iterations per epoch and therefore 164 epochs, with the learning rate divided
-by 10 at 32k and 48k iterations (epochs 82 and 123).
+The paper trains for 64k iterations with batch size 128. This trainer holds out
+5,000 of the 50,000 training images for validation, so an epoch is 352 iterations
+instead of the paper's 391: 164 epochs is therefore **57,728 updates, about 90% of
+the paper's budget**. The learning rate still drops at 50% and 75% of the run
+(epochs 82 and 123), so the shape of the schedule is unchanged. The budget is kept
+fixed at 164 epochs so that every member's runs stay comparable; see *Known
+deviations* below.
 
 ```bat
 python trainer.py --arch=resnet20 --epochs=164 --lr-milestones=82,123 ^
@@ -139,6 +132,14 @@ python trainer.py --arch=resnet110 --epochs=164 --lr-milestones=82,123 ^
 
 ResNet-1202 (19.4 M parameters) requires about 16 GB of VRAM and is not run on
 this 6 GB GPU.
+
+### Known deviations from the paper
+
+| Deviation | Effect |
+|---|---|
+| 57,728 optimisation steps instead of 64,000 | About 10% less training; applies to every run, so depth and ablation comparisons stay fair. |
+| Normalisation uses the fixed ImageNet per-channel mean/std (`0.485/0.456/0.406`, `0.229/0.224/0.225`) of the upstream trainer, not the paper's per-pixel mean subtraction | Inherited from the reference implementation; present in every run. |
+| Checkpoints are selected on the 5,000-image validation split, as in the paper | Comparable; the test set is never used for selection. |
 
 All models, three seeds, and the aggregation of the runs into
 `results/summary.csv`:
@@ -162,16 +163,28 @@ RESULT arch=resnet20 seed=0 epochs=164 best_val=<val> test_acc=<acc> test_err=<e
 `test_err` is the test-set classification error in percent, i.e. the quantity
 reported in Table 6 of the paper.
 
-## Runtime
+## Runtime and interim results
 
-| Model | Params | Test err, paper (Table 6) | Test err, ours (mean ± std, 3 seeds) | Wall-clock, 164 epochs |
+| Model | Params | Test err, paper (Table 6) | Test err, ours (mean ± std) | Wall clock, 164 epochs |
 |---|---|---|---|---|
-| ResNet-20 | 0.27 M | 8.75 | TODO | 75 min (measured: 27.4 s/epoch) |
+| ResNet-20 | 0.27 M | 8.75 | 8.89 ± 0.35 (2 of 3 seeds) | 294–296 min (macOS CPU); ≈75 min on RTX 2060, extrapolated from 27.4 s/epoch |
 | ResNet-32 | 0.46 M | 7.51 | TODO | TODO |
 | ResNet-44 | 0.66 M | 7.17 | TODO | TODO |
-| ResNet-56 | 0.85 M | 6.97 | TODO | TODO |
+| ResNet-56 | 0.85 M | 6.97 | 8.39 ± 0.92 (3 seeds) | 168–254 min (RTX 2060) |
 | ResNet-110 | 1.7 M | 6.43 (6.61 ± 0.16) | TODO | TODO |
 | ResNet-1202 | 19.4 M | 7.93 | not reproduced | – |
+
+Raw runs live in `赵禹喆2260031672progress/` (A, ResNet-20) and
+`王梓嫣2260031827progress/` (B, ResNet-56; seed 0 in the week-1 folder, seeds 1
+and 2 in the week-2 folder). The ResNet-56 gap of +1.42 pp is analysed in
+[王梓嫣2260031827progress/2026-11-22-resnet56-b/README.md](王梓嫣2260031827progress/2026-11-22-resnet56-b/README.md);
+the released upstream checkpoint scores 6.61% through the same test loader, so the
+evaluation path is verified.
+
+`scripts/summarize_resnet56.py` as shipped has no `--extra-seeds` flag: to
+regenerate the ResNet-56 aggregate, either copy `seed0/` from the week-1 folder into
+the week-2 folder, or combine the two `results/per_seed.csv` files by hand. The
+three-seed figures already committed under `results/` are the ones quoted above.
 
 ## Logs
 
