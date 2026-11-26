@@ -1,0 +1,2 @@
+timestamp,arch,seed,epochs,batch_size,lr_milestones,warmup_iters,best_val,test_acc,test_err,minutes,git_commit
+2026-11-25 14:10:31,resnet20,0,164,128,"82,123",0,84.860,83.980,16.020,78.6,a3e35e0

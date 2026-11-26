@@ -1,0 +1,4 @@
+seed,baseline_err,ablation_err,delta_pp
+0,9.130,16.020,+6.890
+mean,9.130,16.020,+6.890
+sd,0.000,0.000,0.000
