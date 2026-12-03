@@ -167,7 +167,7 @@ reported in Table 6 of the paper.
 
 | Model | Params | Test err, paper (Table 6) | Test err, ours (mean ± std) | Wall clock, 164 epochs |
 |---|---|---|---|---|
-| ResNet-20 | 0.27 M | 8.75 | 8.89 ± 0.35 (2 of 3 seeds) | 294–296 min (macOS CPU); ≈75 min on RTX 2060, extrapolated from 27.4 s/epoch |
+| ResNet-20 | 0.27 M | 8.75 | 8.94 ± 0.26 (3 seeds) | 293–296 min (macOS CPU); ≈75 min on RTX 2060, extrapolated from 27.4 s/epoch |
 | ResNet-32 | 0.46 M | 7.51 | TODO | TODO |
 | ResNet-44 | 0.66 M | 7.17 | TODO | TODO |
 | ResNet-56 | 0.85 M | 6.97 | 8.39 ± 0.92 (3 seeds) | 168–254 min (RTX 2060) |

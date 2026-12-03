@@ -1,0 +1,6 @@
+best validation Prec@1 91.680 at epoch 113
+final evaluation on the 10k test images:
+Test: [0/79]	Time 0.085 (0.085)	Loss 0.4112 (0.4112)	Prec@1 92.188 (92.188)
+Test: [50/79]	Time 0.085 (0.085)	Loss 0.3391 (0.3837)	Prec@1 88.281 (90.625)
+ * Prec@1 90.950
+RESULT arch=resnet20 seed=2 epochs=164 best_val=91.680 test_acc=90.950 test_err=9.050

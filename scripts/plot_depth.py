@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Depth comparison: CIFAR-10 test error vs. network depth.
 
-    python scripts/plot_depth.py --exp-dir 王梓嫣2260031827progress/2026-11-14-resnet56-a
+    python scripts/plot_depth.py --runs logs/runs.csv --out results/figures/depth_comparison.png
 
 Plots Table 6 of He et al. (2016) as the reference curve and overlays every run
-found in this repository's progress folders, with error bars when more than one
+found in the consolidated log or in progress folders, with error bars when more than one
 seed is available. ResNet-1202 is left out of the axis range (its 19.4 M
 parameters would squash the curve); the paper value is annotated instead.
 """
@@ -67,10 +67,11 @@ def main():
     ap.add_argument("--extra-runs", nargs="*", default=[],
                     help="additional folders to scan for run_metrics.csv "
                          "(e.g. other group members' progress folders)")
+    ap.add_argument("--runs", nargs="+", default=[], help="run summary CSV files")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    run_csvs = []
+    run_csvs = list(args.runs)
     for root in [args.exp_dir] + list(args.extra_runs):
         run_csvs += glob.glob(os.path.join(root, "**", "run_metrics.csv"), recursive=True)
     runs = collect(run_csvs)
