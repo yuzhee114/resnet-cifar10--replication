@@ -1,0 +1,2 @@
+comparison,paper_improvement_pp,our_improvement_pp,se_diff_pp,t,df,p_value,ci95_low,ci95_high,significant_at_5pct,ci_contains_paper_improvement
+resnet20->resnet56,1.780,0.550,0.550,1.00,2.33,0.410,-1.52,2.62,no,yes

@@ -1,0 +1,3 @@
+model,depth,params_M,paper_err,n_seeds,our_mean,our_sd,delta_vs_paper,improvement_vs_previous_depth
+resnet20,20,0.27,8.75,3,8.940,0.263,+0.190,
+resnet56,56,0.85,6.97,3,8.390,0.915,+1.420,+0.550
