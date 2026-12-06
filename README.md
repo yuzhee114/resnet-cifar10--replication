@@ -12,7 +12,8 @@ Recognition* (CVPR 2016, arXiv:1512.03385) on CIFAR-10.
 - Note on repository size: `pretrained_models/*.th` exist only in the inherited
   upstream history. They are untracked at HEAD and ignored via `.gitignore`;
   weights are re-obtained with `scripts/download_pretrained.py`.
-- Files modified/added by this group: `git diff --name-status d5489e8..HEAD`
+- Files modified/added by this group: [docs/modified_files.md](docs/modified_files.md)
+  (2 modified, 6 removed, 57 added — regenerate with `git diff --name-status d5489e8..HEAD`)
 
 ---
 
@@ -72,7 +73,7 @@ If you find this implementation useful and want to cite/mention this page, here 
 | OS | Windows 11 |
 | Python | 3.11.18 (`conda` environment `resnet-cifar10-replication`) |
 | torch / torchvision | 2.5.1+cu121 / 0.20.1+cu121 |
-| GPU | NVIDIA GeForce RTX 2060, 6 GB, driver 610.62 |
+| GPU | NVIDIA GeForce RTX 2060, 6 GB, driver 621.47 |
 
 Full record: [env.md](env.md).
 
