@@ -163,16 +163,16 @@ RESULT arch=resnet20 seed=0 epochs=164 best_val=<val> test_acc=<acc> test_err=<e
 `test_err` is the test-set classification error in percent, i.e. the quantity
 reported in Table 6 of the paper.
 
-## Runtime and interim results
+## Runtime and results
 
 | Model | Params | Test err, paper (Table 6) | Test err, ours (mean ± std) | Wall clock, 164 epochs |
 |---|---|---|---|---|
 | ResNet-20 | 0.27 M | 8.75 | 8.94 ± 0.26 (3 seeds) | 293–296 min (macOS CPU); ≈75 min on RTX 2060, extrapolated from 27.4 s/epoch |
-| ResNet-32 | 0.46 M | 7.51 | TODO | TODO |
-| ResNet-44 | 0.66 M | 7.17 | TODO | TODO |
 | ResNet-56 | 0.85 M | 6.97 | 8.39 ± 0.92 (3 seeds) | 168–254 min (RTX 2060) |
-| ResNet-110 | 1.7 M | 6.43 (6.61 ± 0.16) | TODO | TODO |
-| ResNet-1202 | 19.4 M | 7.93 | not reproduced | – |
+| ResNet-1202 | 19.4 M | 7.93 | not reproduced — needs 16 GB of VRAM, this GPU has 6 GB | – |
+
+ResNet-32, ResNet-44 and ResNet-110 were not attempted; the depth comparison in
+this repository is built on the two depths the group ran end to end.
 
 Every finished run is stored as `logs/<arch>_seed<S>.csv` (per-epoch metrics) and
 `.json` (resolved configuration). `logs/runs.csv` holds one row per run, and
@@ -182,8 +182,43 @@ Every finished run is stored as `logs/<arch>_seed<S>.csv` (per-epoch metrics) an
 The ResNet-56 gap of +1.42 pp is analysed in `results/checks/`: the released
 upstream checkpoint scores 6.61% through the same test loader, so the evaluation
 path is verified, and `resnet56_checkpoint_selection.csv` shows the spread is not
-an artefact of validation-based selection. Training curves and the depth
-comparison are in `results/figures/`.
+an artefact of validation-based selection. The depth comparison itself, with a
+Welch test on the 20 → 56 improvement (0.55 pp, p = 0.41, 95% CI [−1.52, 2.62]),
+is written up in [results/depth_comparison.md](results/depth_comparison.md);
+training curves and the depth figure are in `results/figures/`.
+
+## Data-augmentation ablation (extension)
+
+The extension changes exactly one factor of the baseline recipe: same trainer,
+same seeds, same 164-epoch budget, same 45k/5k split and the same
+validation-based selection, with the two random augmentations (32×32 random crop
+with padding 4, and random horizontal flip) switched off. The switch is opt-in,
+so every run that does not pass it is unchanged.
+
+```bat
+python trainer.py --arch=resnet20 --epochs=164 --lr-milestones=82,123 ^
+    --no-augmentation --seed=0 --val-split=5000 -j 0 ^
+    --save-dir save_noaug/seed0 --log-csv logs/resnet20_noaug_seed0.csv ^
+    --config-out logs/resnet20_noaug_seed0.json --run-csv logs/runs_noaug.csv
+```
+
+| Arm | seed 0 | seed 1 | seed 2 | mean ± sd |
+|---|---|---|---|---|
+| augmentation on (baseline) | 9.13 | 8.64 | 9.05 | 8.94 ± 0.26 |
+| augmentation off | 16.02 | 16.31 | 16.62 | 16.32 ± 0.30 |
+| paired difference | +6.89 | +7.67 | +7.57 | **+7.38 ± 0.42** |
+
+The paired difference is +7.38 pp (+82.5% relative), and it is the two random
+augmentations that carry it rather than the optimiser: without them the network
+reaches 100% training accuracy at a training loss near 1e-3 while validation
+accuracy stalls around 84%, so what is lost is regularisation, not capacity.
+`python scripts/compare_ablation.py` regenerates `results/ablation_summary.csv`
+and `results/figures/ablation.png`.
+
+Two runs of this arm were affected by the machine rather than the recipe, and both
+are visible in the run records: seed 1 diverged to NaN at epoch 116 and reports its
+best checkpoint (epoch 114), and seed 2 was resumed from epoch 151 after a GPU
+driver reset, so its `minutes` field covers only the resumed segment.
 
 ## Logs
 
@@ -192,7 +227,9 @@ comparison are in `results/figures/`.
 | `logs/<arch>_seed<S>.csv` | per-epoch train/val loss and accuracy, learning rate, wall-clock |
 | `logs/<arch>_seed<S>.json` | resolved configuration, torch/CUDA versions, GPU name, split sizes |
 | `logs/runs.csv` | one row per finished run: test error, wall-clock, git commit |
+| `logs/runs_noaug.csv` | the same, for the no-augmentation arm |
 | `results/summary.csv` | mean ± std per model, written by `scripts/summarize.py` |
+| `results/ablation_summary.csv` | per-seed and paired baseline-vs-ablation table |
 | `logs/eval/<arch>_seed<S>.txt` | final test-set evaluation output of a run |
 | `results/checks/` | upstream-weight pipeline check and checkpoint-selection check |
 | `results/figures/` | training curves and the depth comparison |

@@ -3,8 +3,8 @@
 #
 # Recorded : 2026-11-08
 # OS       : Windows 11
-# GPU      : NVIDIA GeForce RTX 2060 (6 GB), driver 610.62
-# Python   : 3.12  (see env.md for the full record)
+# GPU      : NVIDIA GeForce RTX 2060 (6 GB), driver 621.47
+# Python   : 3.11  (see env.md for the full record)
 #
 # Install:
 #     pip install -r requirements.txt
