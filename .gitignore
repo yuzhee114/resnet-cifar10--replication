@@ -3,6 +3,5 @@ save_*/
 pretrained_models/
 *.th
 __pycache__/
-# New zip archives are ignored; the three upload archives at the root are tracked
-# on purpose (evidence of the group pushes). Adding another one needs "git add -f".
+# New zip archives are ignored; add one on purpose with "git add -f".
 /*.zip
