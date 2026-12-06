@@ -58,10 +58,17 @@ def load_curve(path):
     with open(path, newline="") as handle:
         for row in csv.DictReader(handle):
             try:
-                epochs.append(int(row["epoch"]))
-                acc.append(float(row["val_acc"]))
+                value = float(row["val_acc"])
+                loss = float(row["val_loss"])
             except (KeyError, ValueError):
                 continue
+            # A diverged run logs `nan` for the losses while val_acc falls back
+            # to the random-guess rate; drop those epochs so one broken seed
+            # cannot drag the mean down.
+            if value != value or loss != loss:
+                continue
+            epochs.append(int(row["epoch"]))
+            acc.append(value)
     return epochs, acc
 
 
@@ -165,12 +172,20 @@ def main():
             ep, acc = load_curve(pattern.format(arch=args.arch, seed=seed))
             if not ep:
                 continue
-            curves.append((ep, acc))
+            curves.append(dict(zip(ep, acc)))
             ax.plot(ep, acc, color=colour, alpha=0.25, linewidth=0.8)
         if curves:
-            shared = min(len(acc) for _, acc in curves)
-            mean = [statistics.fmean(c[1][i] for c in curves) for i in range(shared)]
-            ax.plot(curves[0][0][:shared], mean, color=colour, linewidth=2,
+            # Average over whichever seeds still have a finite value at that
+            # epoch: a seed that diverged stops contributing instead of
+            # pulling the mean towards the random-guess floor.
+            all_epochs = sorted({e for c in curves for e in c})
+            mean_ep, mean_acc = [], []
+            for epoch in all_epochs:
+                values = [c[epoch] for c in curves if epoch in c]
+                if values:
+                    mean_ep.append(epoch)
+                    mean_acc.append(statistics.fmean(values))
+            ax.plot(mean_ep, mean_acc, color=colour, linewidth=2,
                     label="{} (mean of {})".format(label, len(curves)))
     ax.set_xlabel("epoch")
     ax.set_ylabel("validation accuracy (%)")
